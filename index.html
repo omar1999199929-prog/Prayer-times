@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>تطبيق صلاتي 2026</title>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* كود الـ CSS مدمج هنا */
+        :root { --primary: #128c7e; --secondary: #075e54; --bg: #f2f5f8; --card: #ffffff; --text: #2d3436; --accent: #d35400; }
+        [data-theme="dark"] { --bg: #121212; --card: #1e1e1e; --text: #f5f6fa; }
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body { font-family: 'Cairo', sans-serif; background: var(--bg); color: var(--text); margin: 0; direction: rtl; overflow: hidden; }
+        .amiri-font { font-family: 'Amiri', serif; }
+        #app-container { max-width: 600px; margin: 0 auto; height: 100vh; position: relative; }
+        #splash-screen { position: fixed; inset: 0; background: linear-gradient(135deg, var(--primary), var(--secondary)); z-index: 10000; display: flex; align-items: center; justify-content: center; color: white; transition: 1s; text-align: center; }
+        .names-container h1 { font-size: clamp(1.1rem, 4vw, 1.6rem); margin: 5px 0; }
+        .hero-card { background: linear-gradient(45deg, var(--primary), var(--secondary)); color: white; border-radius: 30px; padding: 30px 15px; text-align: center; margin: 15px; box-shadow: 0 10px 20px rgba(0,0,0,0.1); }
+        #countdown { font-size: 3rem; font-weight: 900; }
+        .centered-content { text-align: center; padding: 20px 0; }
+        .imsakia-modern-grid { padding: 0 15px 100px; }
+        .imsakia-day-card { background: var(--card); border-radius: 20px; margin-bottom: 15px; padding: 15px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+        .day-header { display: flex; justify-content: space-between; border-bottom: 1px dashed #ddd; padding-bottom: 8px; margin-bottom: 10px; color: var(--primary); font-weight: bold; }
+        .times-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 8px; }
+        .times-row.bottom { grid-template-columns: repeat(3, 1fr); }
+        .t-box { text-align: center; background: var(--bg); padding: 8px 2px; border-radius: 12px; }
+        .t-box span { display: block; font-size: 0.65rem; opacity: 0.7; }
+        .t-box b { font-size: 0.75rem; display: block; margin-top: 2px; }
+        .t-box.highlight { border: 1px solid var(--accent); color: var(--accent); }
+        .tasbih-main-card { background: var(--card); margin: 15px; padding: 25px; border-radius: 35px; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.05); }
+        .tasbih-trigger { width: 160px; height: 160px; border-radius: 50%; border: none; background: var(--bg); box-shadow: 8px 8px 16px #bebebe, -8px -8px 16px #ffffff; cursor: pointer; position: relative; margin: 15px auto; }
+        .inner-circle { position: absolute; inset: 12px; border-radius: 50%; background: linear-gradient(145deg, var(--primary), var(--secondary)); display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; font-size: 1.2rem; }
+        .tasbih-controls { display: flex; gap: 10px; margin-top: 20px; }
+        .t-control-btn { flex: 1; padding: 12px; border-radius: 12px; border: none; font-family: inherit; font-weight: bold; cursor: pointer; }
+        .t-control-btn.next { background: var(--primary); color: white; }
+        .t-control-btn.reset { background: rgba(231, 76, 60, 0.1); color: #e74c3c; }
+        .azkar-card-modern { background: var(--card); padding: 20px; border-radius: 18px; margin-bottom: 12px; border-right: 5px solid var(--primary); box-shadow: 0 4px 10px rgba(0,0,0,0.03); }
+        .setting-card { background: var(--card); border-radius: 18px; padding: 15px; margin: 0 15px 12px; display: flex; justify-content: space-between; align-items: center; }
+        .ui-select { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid #eee; background: var(--bg); font-family: inherit; }
+        .bottom-nav { position: fixed; bottom: 0; width: 100%; max-width: 600px; height: 75px; background: var(--card); display: flex; box-shadow: 0 -5px 15px rgba(0,0,0,0.05); z-index: 100; }
+        .nav-btn { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #b2bec3; font-size: 0.7rem; }
+        .nav-btn.active { color: var(--primary); font-weight: bold; }
+        .nav-btn i { font-size: 1.3rem; margin-bottom: 3px; }
+        .app-page { display: none; height: 100vh; overflow-y: auto; padding-bottom: 100px; }
+        .app-page.active { display: block; }
+        .ui-switch { position: relative; width: 46px; height: 24px; }
+        .ui-switch input { opacity: 0; width: 0; height: 0; }
+        .ui-slider { position: absolute; cursor: pointer; inset: 0; background: #ccc; border-radius: 34px; transition: 0.4s; }
+        .ui-slider:before { position: absolute; content: ""; height: 18px; width: 18px; left: 3px; bottom: 3px; background: white; border-radius: 50%; transition: 0.4s; }
+        input:checked + .ui-slider { background: var(--primary); }
+        input:checked + .ui-slider:before { transform: translateX(22px); }
+        .tabs-nav { display: flex; gap: 10px; padding: 15px; overflow-x: auto; }
+        .tab-item { background: var(--card); border: none; padding: 10px 20px; border-radius: 50px; font-family: inherit; cursor: pointer; }
+        .tab-item.active { background: var(--primary); color: white; }
+    </style>
+</head>
+<body>
+
+    <div id="splash-screen">
+        <div class="splash-content">
+            <div class="splash-logo" style="font-size: 3rem;"><i class="fas fa-mosque"></i></div>
+            <div class="splash-text">
+                <p class="amiri-font" style="font-size: 1.2rem; opacity: 0.9;">صدقة جارية عن روح المرحومين</p>
+                <div class="names-container amiri-font">
+                    <h1>حماد مرعي حسن</h1>
+                    <h1>فراس حماد مرعي</h1>
+                    <h1>محمد حماد مرعي وعائلته</h1>
+                </div>
+                <div style="margin-top:20px; font-size:0.8rem;">Instagram: <b>_ultv_</b></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="app-container">
+        <section id="prayer-page" class="app-page active">
+            <header style="text-align:center; padding:15px;">
+                <div style="background:var(--card); display:inline-block; padding:8px 20px; border-radius:20px; color:var(--primary); font-weight:bold;">
+                    <i class="fas fa-map-marker-alt"></i> <span id="city-name">بغداد</span>
+                </div>
+            </header>
+            <div class="hero-card">
+                <h2 id="next-prayer-name" class="amiri-font">جاري الحساب...</h2>
+                <div id="countdown">00:00:00</div>
+                <div id="combined-date" style="margin-top:10px; opacity:0.8;">-- / -- / ----</div>
+            </div>
+            <div id="times-list"></div>
+        </section>
+
+        <section id="imsakia-page" class="app-page">
+            <div class="centered-content">
+                <h2 class="amiri-font">إمساكية رمضان المبارك</h2>
+                <div class="year-badge">عام 2026 - 1447هـ</div>
+            </div>
+            <div id="imsakia-list" class="imsakia-modern-grid"></div>
+        </section>
+
+        <section id="tasbih-page" class="app-page">
+            <div class="centered-content"><h2 class="amiri-font">المسبحة الإلكترونية</h2></div>
+            <div class="tasbih-main-card">
+                <div style="margin-bottom:20px;">
+                    <span id="tasbih-target" style="color:var(--primary); font-weight:bold;">سُبْحَانَ اللَّهِ</span>
+                    <h1 id="counter" style="font-size:5rem; margin:10px 0;">0</h1>
+                </div>
+                <button class="tasbih-trigger" onclick="incrementCounter()">
+                    <div class="inner-circle">اضغط</div>
+                </button>
+                <div class="tasbih-controls">
+                    <button class="t-control-btn next" onclick="changeTasbihText()">الذكر التالي</button>
+                    <button class="t-control-btn reset" onclick="resetCounter()">تصفير</button>
+                </div>
+            </div>
+        </section>
+
+        <section id="azkar-page" class="app-page">
+            <div class="tabs-nav">
+                <button class="tab-item active" onclick="switchAzkar('morning', this)">الصباح</button>
+                <button class="tab-item" onclick="switchAzkar('evening', this)">المساء</button>
+                <button class="tab-item" onclick="switchAzkar('sleep', this)">النوم</button>
+            </div>
+            <div id="azkar-list" class="azkar-grid-container" style="padding:15px;"></div>
+        </section>
+
+        <section id="settings-page" class="app-page">
+            <div class="centered-content"><h2 class="amiri-font">الإعدادات</h2></div>
+            <div class="setting-card">
+                <span>الوضع الليلي</span>
+                <label class="ui-switch"><input type="checkbox" onchange="toggleTheme()"><span class="ui-slider"></span></label>
+            </div>
+            <div class="setting-card" style="flex-direction:column; align-items:start; gap:10px;">
+                <span>اختر المحافظة</span>
+                <select id="city-select" onchange="changeCity()" class="ui-select">
+                    <option value="Baghdad">بغداد</option>
+                    <option value="Anbar">الأنبار</option>
+                    <option value="Qa'im">القائم</option>
+                    <option value="Basra">البصرة</option>
+                    <option value="Nineveh">نينوى</option>
+                    <option value="Erbil">أربيل</option>
+                    <option value="Karbala">كربلاء</option>
+                    <option value="Najaf">النجف</option>
+                </select>
+            </div>
+        </section>
+
+        <nav class="bottom-nav">
+            <div class="nav-btn active" onclick="showPage('prayer-page', this)"><i class="fas fa-home"></i><span>الرئيسية</span></div>
+            <div class="nav-btn" onclick="showPage('imsakia-page', this)"><i class="fas fa-calendar-alt"></i><span>الإمساكية</span></div>
+            <div class="nav-btn" onclick="showPage('tasbih-page', this)"><i class="fas fa-fingerprint"></i><span>المسبحة</span></div>
+            <div class="nav-btn" onclick="showPage('azkar-page', this)"><i class="fas fa-pray"></i><span>الأذكار</span></div>
+            <div class="nav-btn" onclick="showPage('settings-page', this)"><i class="fas fa-cog"></i><span>المزيد</span></div>
+        </nav>
+    </div>
+
+    <script>
+        /* كود الـ JS مدمج هنا */
+        let currentTimes = {};
+        let tasbihCount = 0;
+        const phrases = ["سُبْحَانَ اللَّهِ", "الْحَمْدُ لِلَّهِ", "لَا إِلَهَ إِلَّا اللَّهُ", "اللَّهُ أَكْبَرُ", "أَسْتَغْفِرُ اللَّهَ", "اللهم صلِّ على محمد"];
+        let phraseIdx = 0;
+
+        const cities = {
+            Baghdad: { lat: 33.3152, lng: 44.3661 }, Anbar: { lat: 33.4244, lng: 43.3039 }, "Qa'im": { lat: 34.3419, lng: 41.0764 },
+            Basra: { lat: 30.5081, lng: 47.7835 }, Nineveh: { lat: 36.3489, lng: 43.1577 }, Erbil: { lat: 36.1901, lng: 44.0094 },
+            Karbala: { lat: 32.6160, lng: 44.0248 }, Najaf: { lat: 32.0259, lng: 44.3463 }
+        };
+
+        const azkarData = {
+            morning: ["أصبحنا وأصبح الملك لله والحمد لله", "اللهم أنت ربي لا إله إلا أنت خلقتني وأنا عبدك", "يا حي يا قيوم برحمتك أستغيث"],
+            evening: ["أمسينا وأمسى الملك لله والحمد لله", "أعوذ بكلمات الله التامات من شر ما خلق", "حسبي الله لا إله إلا هو عليه توكلت"],
+            sleep: ["باسمك ربي وضعت جنبي وبك أرفعه", "اللهم قني عذابك يوم تبعث عبادك"]
+        };
+
+        const format12h = (t) => {
+            if(!t) return "--:--";
+            let [h, m] = t.split(':').map(Number);
+            let ampm = h >= 12 ? 'م' : 'ص'; h = h % 12 || 12;
+            return `${h}:${m.toString().padStart(2, '0')} ${ampm}`;
+        };
+
+        async function fetchPrayers(cityKey) {
+            const c = cities[cityKey];
+            try {
+                const res = await fetch(`https://api.aladhan.com/v1/timings?latitude=${c.lat}&longitude=${c.lng}&method=4`);
+                const json = await res.json();
+                currentTimes = json.data.timings;
+                document.getElementById('combined-date').innerText = `${json.data.date.hijri.day} ${json.data.date.hijri.month.ar} | ${json.data.date.gregorian.date}`;
+                const map = { Fajr: "الفجر", Dhuhr: "الظهر", Asr: "العصر", Maghrib: "المغرب", Isha: "العشاء" };
+                document.getElementById('times-list').innerHTML = Object.entries(map).map(([k,v]) => `
+                    <div class="azkar-card-modern" style="display:flex; justify-content:space-between; padding:15px; border-right:none; border-bottom:3px solid var(--primary); margin: 0 15px 10px;">
+                        <b>${v}</b> <span>${format12h(currentTimes[k])}</span>
+                    </div>`).join('');
+                loadImsakia(c.lat, c.lng);
+            } catch(e) { console.error("Error fetching data"); }
+        }
+
+        async function loadImsakia(lat, lng) {
+            let days = [];
+            for(let m of [2, 3]) {
+                const res = await fetch(`https://api.aladhan.com/v1/calendar/2026/${m}?latitude=${lat}&longitude=${lng}&method=4`);
+                const d = await res.json(); days = [...days, ...d.data];
+            }
+            const ramadan = days.filter(d => {
+                const day = parseInt(d.date.gregorian.day);
+                const mon = parseInt(d.date.gregorian.month.number);
+                return (mon === 2 && day >= 18) || (mon === 3 && day <= 20);
+            });
+            document.getElementById('imsakia-list').innerHTML = ramadan.map((d, i) => {
+                const f = d.timings.Fajr.split(' ')[0];
+                return `
+                <div class="imsakia-day-card">
+                    <div class="day-header"><span>${i + 1} رمضان</span> <span>${d.date.hijri.weekday.ar}</span></div>
+                    <div class="times-row">
+                        <div class="t-box highlight"><span>الإمساك</span><b>${format12h(f)}</b></div>
+                        <div class="t-box"><span>الفجر</span><b>${format12h(f)}</b></div>
+                        <div class="t-box"><span>الشروق</span><b>${format12h(d.timings.Sunrise.split(' ')[0])}</b></div>
+                        <div class="t-box"><span>الظهر</span><b>${format12h(d.timings.Dhuhr.split(' ')[0])}</b></div>
+                    </div>
+                    <div class="times-row bottom">
+                        <div class="t-box"><span>العصر</span><b>${format12h(d.timings.Asr.split(' ')[0])}</b></div>
+                        <div class="t-box highlight"><span>المغرب</span><b>${format12h(d.timings.Maghrib.split(' ')[0])}</b></div>
+                        <div class="t-box"><span>العشاء</span><b>${format12h(d.timings.Isha.split(' ')[0])}</b></div>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        function updateCountdown() {
+            if(!currentTimes.Fajr) return;
+            const now = new Date();
+            const prayers = ["Fajr", "Dhuhr", "Asr", "Maghrib", "Isha"];
+            const names = { Fajr: "الفجر", Dhuhr: "الظهر", Asr: "العصر", Maghrib: "المغرب", Isha: "العشاء" };
+            let next = null;
+            for(let p of prayers) {
+                const [h, m] = currentTimes[p].split(':').map(Number);
+                const t = new Date(); t.setHours(h, m, 0);
+                if(t > now) { next = { name: names[p], time: t }; break; }
+            }
+            if(!next) {
+                const [h, m] = currentTimes.Fajr.split(':').map(Number);
+                const t = new Date(); t.setDate(t.getDate()+1); t.setHours(h, m, 0);
+                next = { name: names.Fajr, time: t };
+            }
+            const diff = next.time - now;
+            const h = Math.floor(diff/3600000).toString().padStart(2, '0');
+            const m = Math.floor((diff%3600000)/60000).toString().padStart(2, '0');
+            const s = Math.floor((diff%60000)/1000).toString().padStart(2, '0');
+            document.getElementById('countdown').innerText = `${h}:${m}:${s}`;
+            document.getElementById('next-prayer-name').innerText = "المتبقي لـ " + next.name;
+        }
+
+        function incrementCounter() { tasbihCount++; document.getElementById('counter').innerText = tasbihCount; if(navigator.vibrate) navigator.vibrate(40); }
+        function resetCounter() { tasbihCount = 0; document.getElementById('counter').innerText = 0; }
+        function changeTasbihText() { phraseIdx = (phraseIdx + 1) % phrases.length; document.getElementById('tasbih-target').innerText = phrases[phraseIdx]; resetCounter(); }
+        
+        function showPage(id, el) {
+            document.querySelectorAll('.app-page').forEach(p => p.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            document.querySelectorAll('.nav-btn').forEach(n => n.classList.remove('active'));
+            el.classList.add('active');
+        }
+
+        function switchAzkar(type, btn) {
+            document.querySelectorAll('.tab-item').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            document.getElementById('azkar-list').innerHTML = azkarData[type].map(z => `<div class="azkar-card-modern"><p>${z}</p></div>`).join('');
+        }
+
+        function toggleTheme() { document.body.dataset.theme = document.body.dataset.theme === 'dark' ? 'light' : 'dark'; }
+        
+        function changeCity() {
+            const city = document.getElementById('city-select').value;
+            document.getElementById('city-name').innerText = document.getElementById('city-select').options[document.getElementById('city-select').selectedIndex].text;
+            fetchPrayers(city);
+        }
+
+        window.onload = () => {
+            fetchPrayers('Baghdad');
+            setInterval(updateCountdown, 1000);
+            switchAzkar('morning', document.querySelector('.tab-item'));
+            setTimeout(() => {
+                const splash = document.getElementById('splash-screen');
+                splash.style.opacity = '0';
+                setTimeout(() => splash.style.display = 'none', 1000);
+            }, 4000);
+        };
+    </script>
+</body>
+</html>
